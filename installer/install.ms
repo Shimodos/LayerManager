@@ -10,6 +10,8 @@
 (
     local srcDir  = getFilenamePath (getThisScriptFilename())
     local srcFile = srcDir + "layer_manager.py"
+    -- Run straight from the repository: the script sits in ..\src.
+    if not (doesFileExist srcFile) do srcFile = srcDir + "..\\src\\layer_manager.py"
 
     local pyDir = (getDir #userScripts) + "\\python"
     if not (doesFileExist pyDir) do makeDir pyDir all:true
@@ -23,7 +25,8 @@
     )
 
     local dstFile = pyDir + "\\layer_manager.py"
-    if doesFileExist dstFile do deleteFile dstFile
+    -- Nothing to install: the copy already in place must stay.
+    if (doesFileExist srcFile) and (doesFileExist dstFile) do deleteFile dstFile
 
     -- Icons: same file names as before, existing ones are overwritten.
     for theme in #("Dark", "Light") do
