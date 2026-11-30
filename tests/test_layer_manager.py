@@ -384,23 +384,28 @@ def run():
     mod = sys.modules["adtools_layer_manager"]     # a fresh module on every run
     pump(300)
     opened = mod.layer_manager
+    chairs = opened._find_layer_row("Chairs")
     cur = opened.tree.currentItem()
-    check("opening the panel highlights the selected object",
-          cur is not None and cur.kind == mod.Row.OBJECT and cur.text(0) == "Chair_group",
-          cur.text(0) if cur else None)
-    check("opening the panel opens the selected object's layer",
-          opened._find_layer_row("Chairs").isExpanded())
-    check("the selected object is marked on open", cur is not None and cur.scene_selected)
+    check("opening the panel highlights the selected object's layer",
+          cur is chairs, cur.text(0) if cur else None)
+    check("the layer stays closed on open", not chairs.isExpanded())
+    check("the layer row can be seen: the layers above it are open",
+          chairs.parent() is None or chairs.parent().isExpanded())
+    opened.on_zone_clicked(chairs, "chevron", QtCore.Qt.NoModifier)
+    marked = sorted(chairs.child(i).text(0) for i in range(chairs.childCount())
+                    if chairs.child(i).scene_selected)
+    check("opening the layer shows the selected objects marked",
+          "Chair_group" in marked, marked)
     # ... and again after the panel was rolled up while the selection changed.
     opened.toggle_collapsed()
     rt.select(rt.getNodeByName("Wall_02"))
     pump(100)
     opened.toggle_collapsed()
     pump(500)
-    cur = opened.tree.currentItem()
-    check("rolling the panel down shows the new selection",
-          cur is not None and cur.text(0) == "Wall_02" and cur.scene_selected,
-          cur.text(0) if cur else None)
+    walls = opened._find_layer_row("Walls")
+    check("rolling the panel down highlights the new selection's layer",
+          opened.tree.currentItem() is walls and not walls.isExpanded(),
+          opened.tree.currentItem().text(0) if opened.tree.currentItem() else None)
     rt.clearSelection()
     main_window = mod.qtmax.GetQMaxMainWindow()
     docks = [d for d in main_window.findChildren(QtWidgets.QDockWidget, mod.OBJECT_NAME)

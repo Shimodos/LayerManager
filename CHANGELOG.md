@@ -1,5 +1,13 @@
 # Changelog
 
+## a0.015
+
+### Changed
+- Opening the panel with an object selected now highlights the object's layer and leaves it
+  closed, instead of opening it on the object (a0.014). The list stays short and the layer is
+  easier to find; the selected objects are marked as soon as the layer is opened. Layers above
+  a nested layer are still opened, so that its row can be seen.
+
 ## a0.014
 
 ### Fixed

@@ -1,5 +1,5 @@
 """
-Layer Manager for 3ds Max  (a0.014)
+Layer Manager for 3ds Max  (a0.015)
 
 Floating Qt panel to manage scene layers:
   - live tree of all layers (nested layers included) with object counts
@@ -44,7 +44,7 @@ import qtmax
 import pymxs
 from pymxs import runtime as rt
 
-VERSION = "a0.014"
+VERSION = "a0.015"
 CALLBACK_ID = "layer_manager_callback"
 OBJECT_NAME = "ADToolsLayerManager"
 DEFAULT_LAYER = "0"                         # built-in layer that can't be renamed/deleted
@@ -1318,14 +1318,15 @@ class LayerManagerDockWidget(QtWidgets.QDockWidget):
         return sel[0]
 
     def reveal_selection(self):
-        """Show what is already selected in the scene: open the layer of the
-        selected object (and the layers above it) and highlight its row.
+        """Show what is already selected in the scene: highlight the layer of
+        the selected object.
 
         selectionSetChanged only fires when the selection changes, so a panel
         opened with something selected would otherwise show nothing until the
-        object is picked again. Unlike update_layer_selection this opens the
-        layer, which is right when the panel appears but would be intrusive
-        on every click in the viewport.
+        object is picked again. The layer itself stays closed, which keeps the
+        list short and the layer easy to find; its selected objects are marked
+        as soon as it is opened. Only the layers above a nested layer are
+        opened, because its row could not be seen otherwise.
         """
         if self._collapsed or self._filter or self._busy():
             return
@@ -1338,7 +1339,7 @@ class LayerManagerDockWidget(QtWidgets.QDockWidget):
             if layer_row is None:
                 return
             chain = []
-            row = layer_row
+            row = layer_row.parent()
             while row is not None:
                 chain.append(row)
                 row = row.parent()
