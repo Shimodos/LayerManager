@@ -378,9 +378,30 @@ def run():
     check("screenshot saved", image.save(os.path.join(OUT, "panel_{}.png".format(YEAR))))
 
     # --- single instance / close -------------------------------------------
+    # Something is selected before the panel opens: a group on a nested layer.
+    rt.select(rt.getNodeByName("Chair_group"))
     rt.python.ExecuteFile(SRC)
     mod = sys.modules["adtools_layer_manager"]     # a fresh module on every run
-    pump(200)
+    pump(300)
+    opened = mod.layer_manager
+    cur = opened.tree.currentItem()
+    check("opening the panel highlights the selected object",
+          cur is not None and cur.kind == mod.Row.OBJECT and cur.text(0) == "Chair_group",
+          cur.text(0) if cur else None)
+    check("opening the panel opens the selected object's layer",
+          opened._find_layer_row("Chairs").isExpanded())
+    check("the selected object is marked on open", cur is not None and cur.scene_selected)
+    # ... and again after the panel was rolled up while the selection changed.
+    opened.toggle_collapsed()
+    rt.select(rt.getNodeByName("Wall_02"))
+    pump(100)
+    opened.toggle_collapsed()
+    pump(500)
+    cur = opened.tree.currentItem()
+    check("rolling the panel down shows the new selection",
+          cur is not None and cur.text(0) == "Wall_02" and cur.scene_selected,
+          cur.text(0) if cur else None)
+    rt.clearSelection()
     main_window = mod.qtmax.GetQMaxMainWindow()
     docks = [d for d in main_window.findChildren(QtWidgets.QDockWidget, mod.OBJECT_NAME)
              if d.isVisible()]

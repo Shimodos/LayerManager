@@ -1,5 +1,14 @@
 # Changelog
 
+## a0.014
+
+### Fixed
+- Opening the panel with an object already selected showed nothing as selected until the object
+  was picked again: 3ds Max reports a selection only when it changes. The panel now reads the
+  current selection when it opens, opens the object's layer (and the layers above it) and
+  highlights the object's row. The same happens when the panel is rolled down after the
+  selection changed while it was rolled up.
+
 ## a0.013
 
 Stability next to other scripts.

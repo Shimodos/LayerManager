@@ -1,4 +1,4 @@
-name "Layer Manager a0.013"
+name "Layer Manager a0.014"
 version 2
 run "install.ms"
 drop "install.ms"

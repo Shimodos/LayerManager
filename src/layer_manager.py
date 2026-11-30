@@ -1,5 +1,5 @@
 """
-Layer Manager for 3ds Max  (a0.013)
+Layer Manager for 3ds Max  (a0.014)
 
 Floating Qt panel to manage scene layers:
   - live tree of all layers (nested layers included) with object counts
@@ -44,7 +44,7 @@ import qtmax
 import pymxs
 from pymxs import runtime as rt
 
-VERSION = "a0.013"
+VERSION = "a0.014"
 CALLBACK_ID = "layer_manager_callback"
 OBJECT_NAME = "ADToolsLayerManager"
 DEFAULT_LAYER = "0"                         # built-in layer that can't be renamed/deleted
@@ -728,6 +728,13 @@ class LayerManagerDockWidget(QtWidgets.QDockWidget):
         self._refresh_timer.setInterval(150)
         self._refresh_timer.timeout.connect(self._refresh_from_timer)
 
+        # Shows the scene selection in the list when the panel opens or is
+        # rolled down again (see reveal_selection).
+        self._revealed = False
+        self._reveal_timer = QtCore.QTimer(self)
+        self._reveal_timer.setSingleShot(True)
+        self._reveal_timer.timeout.connect(self.reveal_selection)
+
         # Search box debounce.
         self._filter_timer = QtCore.QTimer(self)
         self._filter_timer.setSingleShot(True)
@@ -876,6 +883,10 @@ class LayerManagerDockWidget(QtWidgets.QDockWidget):
     def showEvent(self, event):
         super(LayerManagerDockWidget, self).showEvent(event)
         round_window_corners(self)
+        if not self._revealed:
+            # Once the window is laid out, so the row can be scrolled into view.
+            self._revealed = True
+            self._reveal_timer.start(0)
 
     def toggle_collapsed(self):
         """Roll the panel up into its title bar and back.
@@ -898,6 +909,8 @@ class LayerManagerDockWidget(QtWidgets.QDockWidget):
                 self.move(self._expanded_pos)
             self._collapsed = False
             self.request_refresh()
+            # The selection may have changed while the panel was rolled up.
+            self._reveal_timer.start(self._refresh_timer.interval() + 100)
         else:
             self._expanded_size = self.size()
             self._expanded_pos = self.pos()
@@ -1141,7 +1154,9 @@ class LayerManagerDockWidget(QtWidgets.QDockWidget):
 
         self._restore_current(current)
         tree.verticalScrollBar().setValue(scroll)
-        self._mark_selected_rows()
+        # Read the selection again rather than reuse the last known one: it
+        # is not tracked while the panel is rolled up.
+        self._sync_scene_selection()
         self._summary = self._make_summary(infos, matches)
         if not self._status_timer.isActive():
             self._show_summary()
@@ -1301,6 +1316,39 @@ class LayerManagerDockWidget(QtWidgets.QDockWidget):
         except Exception:
             pass
         return sel[0]
+
+    def reveal_selection(self):
+        """Show what is already selected in the scene: open the layer of the
+        selected object (and the layers above it) and highlight its row.
+
+        selectionSetChanged only fires when the selection changes, so a panel
+        opened with something selected would otherwise show nothing until the
+        object is picked again. Unlike update_layer_selection this opens the
+        layer, which is right when the panel appears but would be intrusive
+        on every click in the viewport.
+        """
+        if self._collapsed or self._filter or self._busy():
+            return
+        sel = rt.selection
+        if sel.count == 0:
+            return
+        try:
+            node = self._primary_selected(sel)
+            layer_row = self._find_layer_row(node.layer.name)
+            if layer_row is None:
+                return
+            chain = []
+            row = layer_row
+            while row is not None:
+                chain.append(row)
+                row = row.parent()
+            for row in reversed(chain):     # outermost layer first
+                if row.expandable and not row.isExpanded():
+                    self._toggle_expand(row)
+        except Exception:
+            return
+        self._panel_select_time = 0.0       # not a click inside the panel
+        self.update_layer_selection()
 
     def update_layer_selection(self):
         """Follow the scene selection.
@@ -1867,7 +1915,7 @@ class LayerManagerDockWidget(QtWidgets.QDockWidget):
 
     def closeEvent(self, event):
         for timer in (self._poll_timer, self._refresh_timer,
-                      self._filter_timer, self._status_timer):
+                      self._filter_timer, self._status_timer, self._reveal_timer):
             timer.stop()
         rt.callbacks.removeScripts(id=rt.name(CALLBACK_ID))
         save_geometry(self)
