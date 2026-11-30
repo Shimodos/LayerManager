@@ -13,14 +13,18 @@
       },
       {
         "image": "dark-02.png",
-        "caption": "Alt+click the eye to isolate a layer"
+        "caption": "Pick an object in the viewport to find its layer"
       },
       {
         "image": "dark-03.png",
-        "caption": "Search finds layers and objects by name"
+        "caption": "Alt+click the eye to isolate a layer"
       },
       {
         "image": "dark-04.png",
+        "caption": "Search finds layers and objects by name"
+      },
+      {
+        "image": "dark-05.png",
         "caption": "Hide, freeze and rename right in the list"
       }
     ],
@@ -35,14 +39,18 @@
       },
       {
         "image": "light-02.png",
-        "caption": "Alt+click the eye to isolate a layer"
+        "caption": "Pick an object in the viewport to find its layer"
       },
       {
         "image": "light-03.png",
-        "caption": "Search finds layers and objects by name"
+        "caption": "Alt+click the eye to isolate a layer"
       },
       {
         "image": "light-04.png",
+        "caption": "Search finds layers and objects by name"
+      },
+      {
+        "image": "light-05.png",
         "caption": "Hide, freeze and rename right in the list"
       }
     ]

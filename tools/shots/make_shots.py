@@ -192,6 +192,15 @@ def demo(stage, theme):
     quiet()
     frame("Open a layer and click an object to select it")
 
+    # Picked in the viewport: the panel points at the layer, which stays closed.
+    stage.reset()
+    rt.select(rt.getNodeByName("Armchair_01"))
+    pump(250)
+    panel.reveal_selection()
+    pump(250)
+    quiet()
+    frame("Pick an object in the viewport to find its layer")
+
     stage.reset()
     stage.click(stage.row("Architecture"), "chevron")
     panel.isolate_layer("Architecture")
